@@ -33,6 +33,14 @@
   ],
   "task": [
     {
+      "name": "📝 剧情录入（截图与文字草稿）",
+      "entry": "剧情录入-开始",
+      "default_check": false,
+      "resource": ["简中（游戏界面）"],
+      "option": ["剧情录入-录入设置", "剧情录入-分支选择"],
+      "description": "适用 720×1280 竖屏。手动进入剧情，关闭自动播放后单独运行。先保存当前屏，再自动推进。默认等待 8 秒（可设 1–60 秒），长句未显示完可加长。遇分支默认选第一项，也可选第二项或停在选项页。随时可停止任务。截图、过渡帧和文字草稿保存在 MaaYuan/story-recordings/时间目录，可能占用较多磁盘空间。请对照截图校对。"
+    },
+    {
       "name": "🚀 启动biubiu加速器",
       "entry": "启动biubiu加速",
       "default_check": false,
@@ -636,6 +644,52 @@
     }
   ],
   "option": {
+    "剧情录入-分支选择": {
+      "type": "select",
+      "default_case": "第一个",
+      "description": "从上到下编号。第二轮可从同一分支页开始，选第二个并手动停止录制。",
+      "cases": [
+        {
+          "name": "第一个",
+          "pipeline_override": {
+            "剧情录入-分支设置": {
+              "attach": {
+                "option": 1
+              }
+            }
+          }
+        },
+        {
+          "name": "第二个",
+          "pipeline_override": {
+            "剧情录入-分支设置": {
+              "attach": {
+                "option": 2
+              }
+            }
+          }
+        },
+        {
+          "name": "停在选项页",
+          "pipeline_override": {
+            "剧情录入-分支设置": {
+              "attach": {
+                "option": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "剧情录入-录入设置": {
+      "type": "input",
+      "inputs": [
+        {"name": "story_wait", "label": "每屏等待秒数（长句可加大）", "default": "8", "pipeline_type": "int"}
+      ],
+      "pipeline_override": {
+        "剧情录入-设置": {"attach": {"wait_seconds": "{story_wait}"}}
+      }
+    },
     "仅扫描一位": {
       "type": "switch",
       "description": "仅采集当前显示的密探，完成后停止，不切换到下一位。",

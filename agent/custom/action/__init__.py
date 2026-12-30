@@ -23,7 +23,11 @@ from .experience_book_stock_reporting import *
 from .bird_food import *
 from .agent_info_collector import *
 
+from .story_recorder import StoryFrame, StoryRecorder
+
 __all__ = [
+    "StoryFrame",
+    "StoryRecorder",
     "AutoAnswer",
     "CopilotInfo",
     "DownRestart",

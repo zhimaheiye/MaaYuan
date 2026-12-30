@@ -1,0 +1,57 @@
+{
+  "剧情录入-开始": {
+    "action": "Custom",
+    "custom_action": "StoryRecorder",
+    "focus": "剧情录入中，请对照截图复核草稿"
+  },
+  "剧情录入-设置": {
+    "attach": {"wait_seconds": 8}
+  },
+  "剧情录入-分支设置": {
+    "attach": {"option": 1}
+  },
+  "剧情录入-识别帧": {
+    "recognition": "Custom",
+    "custom_recognition": "StoryFrame",
+    "timeout": 1000
+  },
+  "剧情录入-OCR": {
+    "recognition": "OCR",
+    "roi": [25, 190, 670, 800],
+    "threshold": 0.2
+  },
+  "剧情录入-选项右沿": {
+    "recognition": "TemplateMatch",
+    "template": "cutscene_choice_ry.png",
+    "roi": [551, 340, 80, 585],
+    "method": 5,
+    "threshold": 0.84
+  },
+  "剧情录入-选项左沿": {
+    "recognition": "TemplateMatch",
+    "template": "cutscene_choice.png",
+    "roi": [14, 320, 155, 585],
+    "method": 5,
+    "threshold": 0.90
+  },
+  "剧情录入-选项文字": {
+    "recognition": "OCR",
+    "only_rec": true,
+    "threshold": 0.55
+  },
+  "剧情录入-点击选项": {
+    "action": "Click"
+  },
+  "剧情录入-回顾遮罩": {
+    "recognition": "OCR",
+    "roi": [280, 1150, 160, 40],
+    "only_rec": true,
+    "expected": ["点击空白处关闭"],
+    "threshold": 0.65
+  },
+  "剧情录入-点空白": {
+    "action": "LongPress",
+    "target": [360, 1100],
+    "duration": 75
+  }
+}

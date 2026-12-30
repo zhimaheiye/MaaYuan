@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>剧情头像录入 · MaaYuan</title>
+<style>
+:root{--ink:#233d39;--teal:#176459;--pale:#e8f3ed;--muted:#62736b;--gold:#a86732;--line:#dedfd6;--paper:#fffefa}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(115deg,#f4f1e9,#eef2ed);color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;min-height:100vh}
+main{width:min(1220px,94%);margin:auto;padding:30px 0}
+h1,h2,p{margin:0}
+h1,h2,.serif{font-family:Georgia,"Songti SC","SimSun",serif}
+h1{font-size:clamp(22px,3vw,30px);letter-spacing:.1em;line-height:1.4}
+h2{font-size:20px;letter-spacing:.06em}
+small,.hint{color:var(--muted);font-size:13px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,input{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);max-width:100%}
+button,select{cursor:pointer}
+button:enabled:hover,select:hover{border-color:var(--teal);background:var(--pale);color:var(--teal)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #b88338;outline-offset:2px}
+.primary{background:var(--teal);border-color:var(--teal);color:white;font-weight:600}
+.primary:enabled:hover{background:#124a43;color:white}
+.plain{color:var(--teal);border:1px solid transparent;background:transparent;padding:5px 8px;font-size:14px}
+.flex,.between,header,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between,header,footer{justify-content:space-between}
+header{margin-bottom:22px;gap:20px}
+.seal{display:grid;place-items:center;background:var(--teal);border-radius:12px 12px 12px 1px;color:#ffefcd;height:58px;width:50px;font:bold 28px SimSun,serif;outline:1px solid #f3e0b880;outline-offset:-5px}
+.brand{font:bold 11px Georgia,serif;letter-spacing:.18em;color:var(--gold)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 328px;gap:20px;align-items:start}
+.card,dialog{border:1px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:0 8px 24px #223c3610;min-width:0;color:inherit}
+.card{padding:22px}
+.head{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}
+#paste textarea,#out{display:block;resize:vertical;width:100%;height:clamp(260px,40vh,510px);padding:20px;border:1px solid #d6dacf;border-radius:10px;background:#fafaf5;font:15px/2 Consolas,monospace;white-space:pre-wrap;margin:16px 0}
+textarea::placeholder{color:#7a8880}
+#start{padding-inline:25px}
+#deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}
+.tile{padding:10px 8px;display:flex;align-items:center;text-align:left;gap:8px;font-size:13px;overflow-wrap:anywhere}
+.tile.empty{border-style:dashed;color:var(--muted)}
+kbd{font:600 13px/23px Consolas,monospace;padding:0 6px;min-width:25px;text-align:center;border-radius:6px;display:inline-block;background:#f0f2ed;border:1px solid #d9ded5;box-shadow:0 1px 0 #c6cec5;color:var(--ink)}
+.tile:not(.empty) kbd{color:white;background:var(--teal);border-color:var(--teal)}
+#profiles{flex:1;min-width:0;width:120px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;color:var(--muted);padding-top:15px;border-top:1px solid var(--line)}
+#list{overflow:auto;max-height:clamp(265px,calc(100vh - 390px),750px);scroll-padding-block:12%;margin:8px -6px;padding:6px;overflow-wrap:anywhere}
+.row{display:grid;width:100%;grid-template-columns:36px minmax(60px,16%) minmax(0,1fr) minmax(75px,20%);text-align:left;gap:10px;padding:14px 10px;border:1px solid transparent;border-bottom-color:#eeeee6;border-radius:0;background:transparent;align-items:baseline}
+.row[aria-current=true]{border-color:var(--teal);box-shadow:inset 4px 0 var(--teal);background:var(--pale);border-radius:8px}
+.row small{font:12px Consolas,monospace}
+.row span:last-child{font-size:13px;font-weight:600;text-align:right;color:var(--teal)}
+.row span.pending{color:var(--gold)}
+.note{color:var(--muted);font-size:13px;padding:7px 12px 7px 56px;white-space:pre-wrap}
+.note.comment{font-size:12px;color:#76796e}
+progress{width:100%;display:block;height:6px;accent-color:var(--teal);margin-bottom:12px}
+.actions{padding-top:15px;border-top:1px solid var(--line)}
+footer{font-size:13px;color:var(--muted);margin-top:18px}
+#message{color:var(--teal);font-weight:600}
+dialog{width:min(560px,94vw);padding:24px;max-height:90vh}
+dialog::backdrop{background:#0e292873}
+#bindings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+label{display:flex;align-items:center;gap:10px}
+label input{flex:1;min-width:0;width:100%}
+#bindings input{font-size:14px;padding:8px}
+#warning,#issue,.danger{color:#9b4728}
+#warning,#issue{font-size:14px;margin-top:8px}
+[hidden]{display:none!important}
+@media(max-width:870px){
+ main{padding:16px 0}.layout{grid-template-columns:1fr;gap:14px}.card{padding:15px}
+ #deck{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+ #list{max-height:40vh}.row{grid-template-columns:24px 1fr auto;gap:6px}
+ .row span:nth-child(3){grid-column:2/-1}.row span:last-child{grid-area:1/3}
+ .note{padding-left:40px}.head{margin-bottom:10px;padding-bottom:10px}
+ button{padding:7px 10px}dialog{padding:16px}
+}
+@media(max-width:480px){#bindings{grid-template-columns:1fr}#paste textarea{padding:12px;font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="flex"><div class="seal" aria-hidden="true">鸢</div><div><div class="brand">MAAYUAN &nbsp; / &nbsp; STORY EDITOR</div><h1>剧情头像录入</h1></div></div>
+  <div class="flex">
+    <button id="sourceBtn" hidden>编辑源码</button>
+    <button id="download" disabled>导出 TXT</button>
+    <button id="copy" class="primary" disabled>复制全文</button>
+  </div>
+</header>
+<div class="layout">
+  <section class="card">
+    <div id="paste">
+      <div class="between head"><h2>粘贴剧情稿</h2><button class="plain" id="example">试用示例</button></div>
+      <p>每行一条 Wiki 模板。设置快捷键后，按键即可为当前对话填入头像名称。</p>
+      <textarea aria-label="剧情原稿" id="source" spellcheck="false" placeholder="{{对话|傅融|殿下，你回来了。}}
+{{对话|我|怎么，想我了？}}
+{{旁白|窗外传来一阵雨声。}}"></textarea>
+      <div class="between"><small>旁白、心理、分支和注释会原样保留。</small><button id="start" class="primary">开始录入 →</button></div>
+      <p id="issue" role="alert"></p>
+    </div>
+    <div id="work" hidden>
+      <div class="between head"><h2>逐句录入</h2><span id="count" aria-live="polite"></span></div>
+      <progress id="progress" aria-label="已处理对话数"></progress>
+      <div class="between"><small id="position"></small><button id="nextEmpty" class="plain">定位待填</button></div>
+      <div id="list" tabindex="0" aria-label="剧情列表"></div>
+      <div class="between actions">
+        <div class="flex"><button id="undo">撤销</button><button id="clear">清除头像</button></div>
+        <div class="flex"><button id="prev" aria-label="上一句">↑</button><button id="next" aria-label="下一句">↓</button><button id="skip" class="primary">无头像，跳过</button></div>
+      </div>
+    </div>
+  </section>
+  <aside class="card">
+    <div class="between head"><h2>快捷键方案</h2><button id="edit" class="plain">编辑绑定</button></div>
+    <div class="flex"><select id="profiles" aria-label="当前方案"></select><button id="add">＋ 新建</button></div>
+    <div id="deck"></div>
+    <div class="legend">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 切换</span><span><kbd>空格</kbd> 跳过</span>
+      <span><kbd>退格</kbd> 清除</span><span><kbd>Ctrl Z</kbd> 撤销</span>
+    </div>
+    <p id="warning" role="alert"></p>
+  </aside>
+</div>
+<footer><span id="message" role="status">点击空键位设置名称，录入后自动前进。</span><span>离线处理 · 仅保存按键方案，关闭前请导出正文</span></footer>
+</main>
+<dialog id="settings" aria-labelledby="setTitle">
+  <form id="form">
+    <div class="between head"><h2 id="setTitle">编辑绑定</h2><button type="button" class="plain danger" id="remove">删除方案</button></div>
+    <label>方案名 <input id="profileName" required maxlength="40"></label>
+    <p class="hint">每个键填一个条目名，例如「傅融」或「广陵王-微笑」。留空即解绑。</p>
+    <div id="bindings"></div>
+    <div class="between">
+      <button type="button" class="plain" id="more">＋ 增加字母键</button>
+      <div class="flex"><button type="button" id="cancel">取消</button><button class="primary">保存方案</button></div>
+    </div>
+  </form>
+</dialog>
+<dialog id="fallback" aria-labelledby="copyTitle">
+  <h2 id="copyTitle">手动复制</h2>
+  <p>浏览器未允许自动复制。请按 Ctrl+C 或在选中区域使用复制菜单。</p>
+  <textarea readonly id="out" aria-label="完整源码"></textarea>
+  <button class="primary" id="close">完成</button>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const digits = '1234567890', keys = digits + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const storage = 'maayuan.story.keys.v1';
+const validName = s => typeof s === 'string' && !/[|{}<>\r\n]/.test(s);
+let lastExport = '';
+const say = text => $('message').textContent = text;
+const storageWarning = () => $('warning').textContent = '此浏览器无法保存方案，当前页面仍可使用。';
+let profiles = [{name:'方案 1', map:{}}], active = 0, creating = false;
+let lines = [], rows = [], cursor = 0, undoStack = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(storage));
+  if (Array.isArray(saved?.profiles) && saved.profiles[saved.active] &&
+      saved.profiles.every(p => typeof p.name === 'string' && p.map &&
+        Object.values(p.map).every(validName))) {
+    profiles = saved.profiles;
+    active = saved.active;
+  }
+} catch { storageWarning(); }
+
+function save() {
+  try { localStorage.setItem(storage, JSON.stringify({profiles,active})); }
+  catch { storageWarning(); }
+  renderDeck();
+}
+function make(tag, text, cls) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
+}
+function renderDeck() {
+  $('profiles').replaceChildren(...profiles.map((p,i) => new Option(p.name,i)));
+  $('profiles').value = active;
+  $('deck').replaceChildren();
+  const map = profiles[active].map;
+  for (const key of keys) {
+    if (!digits.includes(key) && !map[key]) continue;
+    const tile = make('button', '', 'tile' + (map[key] ? '' : ' empty'));
+    tile.append(make('kbd',key),make('span',map[key] || '＋ 绑定'));
+    tile.onclick = () => map[key] && rows.length ? change(map[key]) : edit(key);
+    $('deck').append(tile);
+  }
+}
+function binding(key, value='') {
+  const label = make('label',''), input = document.createElement('input');
+  input.dataset.key = key;
+  input.placeholder = '未绑定';
+  input.value = value;
+  input.oninput = () => input.setCustomValidity('');
+  label.append(make('kbd',key),input);
+  $('bindings').append(label);
+  return input;
+}
+function edit(key, add=false) {
+  creating = add;
+  const p = add ? {name:'方案 ' + (profiles.length + 1),map:{}} : profiles[active];
+  $('profileName').value = p.name;
+  $('profileName').setCustomValidity('');
+  $('remove').hidden = add || profiles.length === 1;
+  $('bindings').replaceChildren();
+  $('more').hidden = [...keys.slice(10)].every(k => p.map[k]);
+  let target = $('profileName');
+  for (const k of keys) {
+    if (digits.includes(k) || p.map[k] || k === key) {
+      const input = binding(k,p.map[k]);
+      if (k === key) target = input;
+    }
+  }
+  $('settings').showModal();
+  target.focus();
+  target.select();
+}
+$('more').onclick = () => {
+  const key = [...keys].find(k => !document.querySelector('[data-key="'+ k +'"]'));
+  if (key) binding(key).focus();
+  else $('more').hidden = true;
+};
+$('edit').onclick = () => edit();
+$('add').onclick = () => edit(null,true);
+$('cancel').onclick = () => $('settings').close();
+$('profiles').onchange = e => { active = Number(e.target.value); save(); };
+$('profileName').oninput = e => e.target.setCustomValidity('');
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const name = $('profileName').value.trim(), map = {};
+  if (!name || profiles.some((p,i) => p.name === name && (creating || i !== active))) {
+    $('profileName').setCustomValidity('请填写不重复的方案名');
+    $('profileName').reportValidity();
+    return;
+  }
+  for (const input of $('bindings').querySelectorAll('input')) {
+    const value = input.value.trim();
+    if (!validName(value)) {
+      input.setCustomValidity('只填名称，不能包含竖线、花括号或尖括号');
+      input.reportValidity();
+      return;
+    }
+    if (value) map[input.dataset.key] = value;
+  }
+  if (creating) active = profiles.length;
+  profiles[active] = {name,map};
+  save();
+  $('settings').close();
+  say('方案已更新。按键或点击键位即可录入。');
+};
+$('remove').onclick = () => {
+  if (!confirm('删除方案「' + profiles[active].name + '」？已录入的正文会保留。')) return;
+  profiles.splice(active,1);
+  active = 0;
+  save();
+  $('settings').close();
+};
+renderDeck();
+
+// Split only top-level fields. Preserve nested templates such as {{!}}.
+function fields(body) {
+  const parts = [];
+  let depth = 0, start = 0;
+  for (let i=0; i<body.length; i++) {
+    if (body.startsWith('<!--',i)) {
+      const end = body.indexOf('-->',i+4);
+      if (end < 0) return null;
+      i = end+2;
+    } else if (body.startsWith('{{',i)) { depth++; i++; }
+    else if (body.startsWith('}}',i)) { if (!depth) return null; depth--; i++; }
+    else if (!depth && body[i] === '|') {
+      parts.push(body.slice(start,i));
+      start = i+1;
+    }
+  }
+  if (depth) return null;
+  parts.push(body.slice(start));
+  return parts;
+}
+function parse(source) {
+  const parsed = [], skipped = [];
+  let comment = false;
+  const result = source.split('\n').map((raw,i) => {
+    const inside = comment;
+    for (const match of raw.matchAll(/<!--|-->/g)) comment = match[0] === '<!--';
+    if (inside || !/^\s*{{\s*对话\s*\|/.test(raw)) return {raw};
+    const match = /^(\s*{{)(.*)(}}\s*)$/.exec(raw);
+    const parts = match && fields(match[2]);
+    const indices = [];
+    parts?.forEach((v,j) => { if (j>=3 && /^\s*头像\s*=/.test(v)) indices.push(j); });
+    if (!parts || parts.length < 3 || indices.length > 1 || !parts[1].trim()) {
+      skipped.push(i+1);
+      return {raw};
+    }
+    const index = indices[0] ?? -1;
+    const original = index < 0 ? '' : parts[index].slice(parts[index].indexOf('=')+1).trim();
+    const row = {raw,parts,index,original,value:original,prefix:match[1],suffix:match[3],line:i+1};
+    parsed.push(row);
+    return row;
+  });
+  return {result,parsed,skipped};
+}
+function output() {
+  return lines.map(line => {
+    if (!line.parts || line.value === line.original) return line.raw;
+    const parts = line.parts.slice();
+    if (line.index >= 0) {
+      if (line.value) parts[line.index] = '头像=' + line.value;
+      else parts.splice(line.index,1);
+    } else if (line.value) parts.push('头像=' + line.value);
+    return line.prefix + parts.join('|') + line.suffix;
+  }).join('\n');
+}
+function buildList() {
+  const fragment = document.createDocumentFragment();
+  let number = 0;
+  for (const line of lines) {
+    if (!line.parts) {
+      if (line.raw.trim()) fragment.append(make('div',line.raw,line.raw.trimStart().startsWith('<!--') ? 'note comment' : 'note'));
+      continue;
+    }
+    const n = number++;
+    line.el = make('button','','row');
+    line.el.append(make('small',String(n+1).padStart(2,'0')), make('b',line.parts[1]),
+      make('span',line.parts[2].replaceAll('{{!}}','|')),make('span',''));
+    line.el.onclick = () => go(n);
+    fragment.append(line.el);
+    paint(line);
+  }
+  $('list').replaceChildren(fragment);
+}
+function paint(line) {
+  const badge = line.el.lastElementChild;
+  badge.textContent = line.value ?? '已跳过';
+  if (line.value === '') badge.textContent = '待填写';
+  badge.className = line.value === '' ? 'pending' : '';
+}
+function go(n) {
+  rows[cursor]?.el.removeAttribute('aria-current');
+  cursor = Math.max(0,Math.min(n,rows.length));
+  const row = rows[cursor];
+  if (row) {
+    row.el.setAttribute('aria-current','true');
+    const box = row.el.getBoundingClientRect();
+    const list = $('list'), view = list.getBoundingClientRect();
+    if (box.bottom > view.bottom - 6 || box.top < view.top + 6) {
+      list.scrollTop += box.top - view.top - Math.max(6,(view.height - box.height)/2);
+    }
+  }
+  const done = rows.filter(r => r.value !== '').length;
+  $('count').textContent = '已处理 ' + done + ' / ' + rows.length;
+  $('position').textContent = row ? '第 ' + (cursor+1) + ' 句 · 原文第 ' + row.line + ' 行'
+    : done < rows.length ? '已到末尾，还有未处理的对话' : '已到末尾，可以复制或导出';
+  $('progress').max = rows.length;
+  $('progress').value = done;
+  $('undo').disabled = !undoStack.length;
+  $('clear').disabled = $('skip').disabled = !row;
+  $('prev').disabled = !cursor;
+  $('next').disabled = cursor >= rows.length-1;
+  $('nextEmpty').disabled = done === rows.length;
+  $('skip').textContent = row?.value ? '保留并跳过' : '无头像，跳过';
+}
+function change(value, advance=true) {
+  const row = rows[cursor];
+  if (!row) return;
+  // null marks a reviewed line without an avatar. Skipping keeps an existing value.
+  if (value === null && row.value) value = row.value;
+  undoStack.push({cursor,value:row.value});
+  row.value = value;
+  paint(row);
+  say(value === '' ? '已清除，可重新填写。' : '第 ' + (cursor+1) + ' 句 · ' + (value || '已跳过'));
+  go(cursor + Number(advance));
+}
+function undo() {
+  const last = undoStack.pop();
+  if (!last) return;
+  rows[last.cursor].value = last.value;
+  paint(rows[last.cursor]);
+  go(last.cursor);
+  say('已撤销上一步');
+}
+$('example').onclick = () => {
+  if ($('source').value && !confirm('用示例替换当前输入内容？')) return;
+  $('source').value = $('source').placeholder + '\n{{对话|傅融|没有。}}';
+};
+$('start').onclick = () => {
+  const {result,parsed,skipped} = parse($('source').value);
+  if (skipped.length) {
+    $('issue').textContent = '请检查第 ' + skipped.join('、') + ' 行的对话模板，每行只放一条完整对话。';
+    return;
+  }
+  if (!parsed.length) {
+    $('issue').textContent = '没有找到对话。请粘贴含有 {{对话|署名|正文}} 的文字稿。';
+    return;
+  }
+  $('issue').textContent = '';
+  lastExport = $('source').value;
+  rows = parsed;
+  lines = result;
+  undoStack = [];
+  cursor = 0;
+  $('work').hidden = $('sourceBtn').hidden = $('copy').disabled = $('download').disabled = false;
+  $('paste').hidden = true;
+  buildList();
+  go(0);
+  say('按绑定键填入当前句，空格跳过。点击任意对话可返回修改。');
+};
+$('sourceBtn').onclick = () => {
+  if (undoStack.length && !confirm('将已修改的源码带回输入框。跳过标记和撤销记录会清空，继续吗？')) return;
+  $('source').value = output();
+  $('work').hidden = $('sourceBtn').hidden = $('copy').disabled = $('download').disabled = true;
+  $('paste').hidden = false;
+  $('list').replaceChildren();
+  rows = []; lines = []; undoStack = [];
+  $('source').focus();
+  say('可在输入框继续修改，或粘贴另一份稿件。');
+};
+$('prev').onclick = () => go(cursor-1);
+$('next').onclick = () => go(Math.min(cursor+1,rows.length-1));
+$('undo').onclick = undo;
+$('skip').onclick = () => change(null);
+$('clear').onclick = () => change('',false);
+$('nextEmpty').onclick = () => {
+  const next = rows.findIndex((r,i) => i > cursor && r.value === '');
+  go(next < 0 ? rows.findIndex(r => r.value === '') : next);
+};
+document.addEventListener('keydown',e => {
+  if (!rows.length || e.isComposing || document.querySelector('dialog[open]') ||
+      e.target.matches('input,textarea,select,[contenteditable]') || e.altKey || e.shiftKey) return;
+  const key = e.key.toUpperCase();
+  let action;
+  if (e.ctrlKey || e.metaKey) {
+    if (key === 'Z') action = undo;
+  } else if (key === 'ARROWUP') action = $('prev').onclick;
+  else if (key === 'ARROWDOWN') action = $('next').onclick;
+  else if (key === 'BACKSPACE') action = $('clear').onclick;
+  else if (key === ' ') action = $('skip').onclick;
+  else if (/^[A-Z0-9]$/.test(key)) {
+    const value = profiles[active].map[key];
+    action = () => value ? change(value) : edit(key);
+  }
+  if (action) {
+    e.preventDefault();
+    if (!e.repeat) action();
+  }
+});
+$('copy').onclick = async () => {
+  const text = output();
+  try {
+    await navigator.clipboard.writeText(text);
+    lastExport = text;
+    say('完整源码已复制');
+  } catch {
+    $('out').value = text;
+    $('fallback').showModal();
+    $('out').select();
+  }
+};
+$('close').onclick = () => $('fallback').close();
+$('download').onclick = () => {
+  const a = document.createElement('a');
+  const text = output();
+  a.href = URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+  a.download = '剧情录入.wiki.txt';
+  a.click();
+  lastExport = text;
+  setTimeout(() => URL.revokeObjectURL(a.href),30000);
+};
+window.addEventListener('beforeunload',e => {
+  if (rows.length && output() !== lastExport) {
+    e.preventDefault();
+    e.returnValue = true;
+  }
+});
+</script>
+</body>
+</html>
