@@ -90,9 +90,10 @@ label input{flex:1;min-width:0;width:100%}
     <div id="paste">
       <div class="between head"><h2>粘贴剧情稿</h2><button class="plain" id="example">试用示例</button></div>
       <p>每行一条 Wiki 模板。设置快捷键后，按键即可为当前对话填入头像名称。</p>
-      <textarea aria-label="剧情原稿" id="source" spellcheck="false" placeholder="{{对话|傅融|殿下，你回来了。}}
-{{对话|我|怎么，想我了？}}
-{{旁白|窗外传来一阵雨声。}}"></textarea>
+      <textarea aria-label="剧情原稿" id="source" spellcheck="false" placeholder="{{对话|守山仙人|是功课上有什么不明白的地方吗？}}
+{{对话|我|嗯……}}
+{{对话|我|我自己再去琢磨琢磨吧。}}
+{{旁白|我一人抱着剑，远离隐鸢阁，去到悬崖边修行。}}"></textarea>
       <div class="between"><small>旁白、心理、分支和注释会原样保留。</small><button id="start" class="primary">开始录入 →</button></div>
       <p id="issue" role="alert"></p>
     </div>
@@ -378,7 +379,7 @@ function undo() {
 }
 $('example').onclick = () => {
   if ($('source').value && !confirm('用示例替换当前输入内容？')) return;
-  $('source').value = $('source').placeholder + '\n{{对话|傅融|没有。}}';
+  $('source').value = $('source').placeholder;
 };
 $('start').onclick = () => {
   const {result,parsed,skipped} = parse($('source').value);
